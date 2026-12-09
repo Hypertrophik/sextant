@@ -1,0 +1,2546 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "allowedTargetNamespaceSelector": {
+      "description": "AllowedTargetNamespaceSelector restricts deployments to namespaces matching this selector.\nPropagated from GitRepoRestriction and validated by the agent on the downstream cluster.",
+      "properties": {
+        "matchExpressions": {
+          "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+          "items": {
+            "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+            "properties": {
+              "key": {
+                "description": "key is the label key that the selector applies to.",
+                "type": "string"
+              },
+              "operator": {
+                "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                "type": "string"
+              },
+              "values": {
+                "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "key",
+              "operator"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": "array"
+        },
+        "matchLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+          "type": "object"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "contentsId": {
+      "description": "ContentsID stores the contents id when deploying contents using an OCI registry.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "correctDrift": {
+      "description": "CorrectDrift specifies how drift correction should work.",
+      "properties": {
+        "enabled": {
+          "description": "Enabled correct drift if true.",
+          "type": "boolean"
+        },
+        "force": {
+          "description": "Force helm rollback with --force option will be used if true. This will try to recreate all resources in the release.",
+          "type": "boolean"
+        },
+        "keepFailHistory": {
+          "description": "KeepFailHistory keeps track of failed rollbacks in the helm history.",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "createNamespace": {
+      "description": "CreateNamespace controls whether Fleet creates the target namespace on\ndownstream clusters during Helm installs. When nil, the default behavior\nis to create the namespace (backward-compatible). Set to false by the\ncontroller when Policy requires a ServiceAccount and does not explicitly\nallow namespace creation. This does not affect namespaceLabels/\nnamespaceAnnotations patching, which is always attempted (when set) as\nthe deployment's ServiceAccount and gated by downstream RBAC.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "defaultNamespace": {
+      "description": "DefaultNamespace is the namespace to use for resources that do not\nspecify a namespace. This field is not used to enforce or lock down\nthe deployment to a specific namespace.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deleteCRDResources": {
+      "description": "DeleteCRDResources deletes CRDs. Warning! this will also delete all your Custom Resources.",
+      "type": "boolean"
+    },
+    "deleteNamespace": {
+      "description": "DeleteNamespace can be used to delete the deployed namespace when removing the bundle",
+      "type": "boolean"
+    },
+    "dependsOn": {
+      "description": "DependsOn refers to the bundles which must be ready before this bundle can be deployed.",
+      "items": {
+        "properties": {
+          "acceptedStates": {
+            "description": "AcceptedStates is a list of BundleDeployment state that are considered acceptable for this dependency.\nIf the dependency is in one of these states, it will not block the deployment of the dependent bundle.\nValid Values should match the StateRank keys, except for WaitingForDependency, which is rejected:\nit would unblock this bundle exactly when its dependency became blocked on a dependency of its own.\nIf not specified, default to [\"Ready\"]: only fully ready dependencies are accepted\nExample: [\"Ready\", \"Modified\"] will accept dependencies that are either ready or have drifted from their desired state.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name of the bundle.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selector": {
+            "description": "Selector matching bundle's labels.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "diff": {
+      "description": "Diff can be used to ignore the modified state of objects which are amended at runtime.",
+      "properties": {
+        "comparePatches": {
+          "description": "ComparePatches match a resource and remove fields, or the resource itself from the check for modifications.",
+          "items": {
+            "description": "ComparePatch matches a resource and removes fields from the check for modifications.",
+            "properties": {
+              "apiVersion": {
+                "description": "APIVersion is the apiVersion of the resource to match.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "jsonPointers": {
+                "description": "JSONPointers ignore diffs at the given JSON pointers, e.g. /spec/replicas.\nEach entry must be a non-empty pointer starting with a slash; a\nKubernetes-style field path such as spec.replicas addresses nothing and is\nrejected. Escaping is the one the JSON patch library applies, which is\nlaxer than RFC 6901: \"~0\" and \"~1\" are read as \"~\" and \"/\", respectively, and any other\n\"~\" sequence is left as written.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "kind": {
+                "description": "Kind is the kind of the resource to match.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "description": "Name is the name of the resource to match. Resources are matched by exact\nname first and, when the name does not match exactly, by matching it as a\nregular expression, so it must always be a valid Go regular expression.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "namespace": {
+                "description": "Namespace is the namespace of the resource to match.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "operations": {
+                "description": "Operations remove a JSON path from the resource.",
+                "items": {
+                  "description": "Operation of a ComparePatch, usually:\n* \"remove\" to remove a specific path in a resource\n* \"ignore\" to remove the entire resource from checks for modifications.",
+                  "properties": {
+                    "op": {
+                      "description": "Op is the operation to perform on the matched resource. It must be one of\nthe JSON Patch operations \"add\", \"remove\", \"replace\" and \"test\", or\nFleet's own \"ignore\", which removes the entire resource from checks for\nmodifications. The JSON Patch operations \"copy\" and \"move\" are not\nsupported, because an Operation has no \"from\" field to encode them with.\nAny other value, including an empty one, makes the whole patch fail to\napply.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "description": "Path is the JSON pointer the operation applies to, e.g. /spec/replicas.\nIt must be a non-empty pointer starting with a slash; a Kubernetes-style\nfield path such as spec.replicas addresses nothing and is rejected. It is\nescaped like a JSONPointers entry, which is laxer than RFC 6901. Required\nunless Op is \"ignore\", which drops the whole resource from the comparison\nand never reads the path.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "value": {
+                      "description": "Value is usually empty.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "downstreamResources": {
+      "description": "DownstreamResources points to resources to be copied into downstream clusters, from the bundle's\nnamespace.",
+      "items": {
+        "description": "DownstreamResource contains identifiers for a resource to be copied from the parent bundle's namespace to each\ndownstream cluster.",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "forceSyncGeneration": {
+      "description": "ForceSyncGeneration is used to force a redeployment",
+      "format": "int64",
+      "type": "integer"
+    },
+    "helm": {
+      "description": "Helm options for the deployment, like the chart name, repo and values.",
+      "properties": {
+        "atomic": {
+          "description": "Atomic sets the --atomic flag when Helm is performing an upgrade",
+          "type": "boolean"
+        },
+        "chart": {
+          "description": "Chart can refer to any go-getter URL or OCI registry based helm\nchart URL. The chart will be downloaded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disableDNS": {
+          "description": "DisableDNS can be used to customize Helm's EnableDNS option, which Fleet sets to `true` by default.",
+          "type": "boolean"
+        },
+        "disableDependencyUpdate": {
+          "description": "DisableDependencyUpdate allows skipping chart dependencies update",
+          "type": "boolean"
+        },
+        "disablePreProcess": {
+          "description": "DisablePreProcess disables template processing in values",
+          "type": "boolean"
+        },
+        "force": {
+          "description": "Force allows to override immutable resources. This could be dangerous.",
+          "type": "boolean"
+        },
+        "maxHistory": {
+          "description": "MaxHistory limits the maximum number of revisions saved per release by Helm.",
+          "type": "integer"
+        },
+        "preserveOnReplace": {
+          "description": "PreserveOnReplace lists fields which are kept from the live object when\nan object is replaced, which happens with helm.force or\ncorrectDrift.force. A replace sends the whole object, so fields set on\nthe server after its creation (e.g. the volumeName of a bound\nPersistentVolumeClaim) would otherwise be cleared, which the API server\nmay reject. A field is only copied when the deployed manifest leaves it\nunset, except for a list with a mergeKey (see PreservedPath). Without\nhelm.force or correctDrift.force, this has no effect. Rules from the\nbundle and from matching target customizations are combined, and all\nrules matching an object apply, so their paths add up; identical rules\nare deduplicated. Changing these rules redeploys the bundle.",
+          "items": {
+            "description": "PreserveOnReplaceRule matches objects and lists the fields to keep from\ntheir live version when they are replaced.",
+            "properties": {
+              "apiVersion": {
+                "description": "APIVersion is the apiVersion of the objects to match, e.g. v1. It must\nequal the apiVersion the chart renders: apps/v1beta1 does not match an\nobject rendered as apps/v1.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "description": "Kind is the kind of the objects to match, e.g. PersistentVolumeClaim.",
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "description": "Name is the name of the objects to match, exactly. It takes precedence\nover NameRegex: if both are set, NameRegex is ignored. Empty, with no\nNameRegex, matches any name.",
+                "type": "string"
+              },
+              "nameRegex": {
+                "description": "NameRegex is an unanchored Go regular expression matching the names of\nthe objects to match. As it is unanchored, pvc-1 also matches my-pvc-10:\nuse ^pvc-1$, or Name, to match one name only. It is ignored, and not\nvalidated, if Name is set.",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "Namespace is the namespace of the objects to match, exactly. Empty\nmatches any namespace.",
+                "type": "string"
+              },
+              "paths": {
+                "description": "Paths are the fields to keep from the live object.",
+                "items": {
+                  "description": "PreservedPath is a field kept from the live object when an object is\nreplaced.",
+                  "properties": {
+                    "mergeKey": {
+                      "description": "MergeKey, if set, merges a list of objects instead of copying it only\nwhen unset: live items whose MergeKey field has a value not found in the\ndeployed list are appended to it. It only applies to lists of objects:\nlive items which are not objects are not merged, although a live list\nis still copied whole when the deployed object leaves it unset. As long\nas the rule exists, an item removed from the manifest is added back from\nthe live object on every replace.\nE.g. with path /spec/volumes and mergeKey name, a manifest with volumes\n[{name: b, ...}] and a live object with volumes [{name: z}, {name: b},\n{name: a}] are replaced with volumes [{name: b, ...}, {name: z},\n{name: a}]: the manifest's items come first and win, then the live items\nwhose name the manifest lacks, in live order.",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path is a JSON pointer (RFC 6901) to the field, e.g. /spec/volumeName.\nA \"[key]\" token indicates that Fleet should iterate over the items of a\nlist, pairing each item of the manifest (object to be deployed) with the\nlive item, based on both having the same value of the key field. E.g.\n/spec/containers/[name]/volumeMounts pairs containers by name and\npreserves the volumeMounts of each pair. A \"[key]\" token must follow a\nfield and be followed by one, so lists of lists cannot be\naddressed, and neither can a field whose name starts with \"[\" and ends\nwith \"]\". The live value is copied when the deployed object leaves the\nfield unset or null, unless MergeKey is set. Helm always sets some\nannotations and labels, e.g. meta.helm.sh/release-name, so\n/metadata/annotations and /metadata/labels are never unset: use\n/metadata/annotations/<key> to keep one annotation. Paths below\n/status, /apiVersion, /kind, /metadata/name, /metadata/namespace,\n/metadata/uid, /metadata/resourceVersion, /metadata/generation,\n/metadata/creationTimestamp, /metadata/deletionTimestamp and\n/metadata/managedFields are not allowed.",
+                      "minLength": 2,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "apiVersion",
+              "kind",
+              "paths"
+            ],
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "releaseName": {
+          "description": "ReleaseName sets a custom release name to deploy the chart as. If\nnot specified a release name will be generated by combining the\ninvoking GitRepo.name + GitRepo.path.",
+          "maxLength": 53,
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repo": {
+          "description": "Repo is the name of the HTTPS helm repo to download the chart from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skipSchemaValidation": {
+          "description": "SkipSchemaValidation allows skipping schema validation against the chart values",
+          "type": "boolean"
+        },
+        "takeOwnership": {
+          "description": "TakeOwnership makes helm skip the check for its own annotations",
+          "type": "boolean"
+        },
+        "templateValues": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Template Values passed to Helm. It is possible to specify the keys and values\nas go template strings. Unlike .values, content of each key will be templated\nfirst, before serializing to yaml. This allows to template complex values,\nlike ranges and maps.\ntemplateValues keys have precedence over values keys in case of conflict.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "timeoutSeconds": {
+          "description": "TimeoutSeconds is the time to wait for Helm operations.",
+          "type": "integer"
+        },
+        "values": {
+          "description": "Values passed to Helm. It is possible to specify the keys and values\nas go template strings.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "valuesFiles": {
+          "description": "ValuesFiles is a list of files to load values from.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "valuesFrom": {
+          "description": "ValuesFrom loads the values from configmaps and secrets.",
+          "items": {
+            "description": "Define helm values that can come from configmap, secret or external. Credit: https://github.com/fluxcd/helm-operator/blob/0cfea875b5d44bea995abe7324819432070dfbdc/pkg/apis/helm.fluxcd.io/v1/types_helmrelease.go#L439",
+            "properties": {
+              "configMapKeyRef": {
+                "description": "The reference to a config map with release values.",
+                "properties": {
+                  "key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "description": "Name of a resource in the same namespace as the referent.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "namespace": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "secretKeyRef": {
+                "description": "The reference to a secret with release values.",
+                "properties": {
+                  "key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "description": "Name of a resource in the same namespace as the referent.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "namespace": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Version of the chart to download",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "waitForJobs": {
+          "description": "WaitForJobs if set and timeoutSeconds provided, will wait until all\nJobs have been completed before marking the GitRepo as ready. It\nwill wait for as long as timeoutSeconds",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "helmOpOptions": {
+      "description": "HelmOpOptions stores the options relative to HelmOp resources\nNon-nil HelmOpOptions indicate that the source of resources is a Helm chart,\nnot a git repository.",
+      "properties": {
+        "helmOpCABundle": {
+          "description": "CABundle is a PEM encoded CA bundle used to validate TLS connections to\nthe Helm registry. It is resolved by the controller (which has access to\nRancher's cattle-system CA secrets, if any) and stored here so the agent can use\nit without requiring access to those secrets.",
+          "format": "byte",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "helmOpInsecureSkipTLSVerify": {
+          "description": "InsecureSkipTLSverify will use insecure HTTPS to clone the helm app resource.",
+          "type": "boolean"
+        },
+        "helmOpSecretName": {
+          "description": "SecretName stores the secret name for storing credentials when accessing\na remote helm repository defined in a HelmOp resource",
+          "type": "string"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ignore": {
+      "description": "IgnoreOptions can be used to ignore fields when monitoring the bundle.",
+      "properties": {
+        "conditions": {
+          "description": "Conditions is a list of conditions to be ignored when monitoring the Bundle.",
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "keepResources": {
+      "description": "KeepResources can be used to keep the deployed resources when removing the bundle",
+      "type": "boolean"
+    },
+    "kustomize": {
+      "description": "Kustomize options for the deployment, like the dir containing the\nkustomization.yaml file.",
+      "properties": {
+        "dir": {
+          "description": "Dir points to a custom folder for kustomize resources. This folder must contain\na kustomization.yaml file.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "namespace": {
+      "description": "TargetNamespace if present will assign all resource to this\nnamespace and if any cluster scoped resource exists the deployment\nwill fail.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "namespaceAnnotations": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "NamespaceAnnotations are annotations that will be appended to the namespace created by Fleet.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "namespaceLabels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "NamespaceLabels are labels that will be appended to the namespace created by Fleet.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "overwrites": {
+      "description": "Overwrites indicates which resources, if any, come from this bundle and overwrite another existing bundle.\nThis flag is set internally by Fleet, and should not be altered by users.",
+      "items": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "paused": {
+      "description": "Paused if set to true, will stop any BundleDeployments from being updated. It will be marked as out of sync.",
+      "type": "boolean"
+    },
+    "resources": {
+      "description": "Resources contains the resources that were read from the bundle's\npath. This includes the content of downloaded helm charts.",
+      "items": {
+        "description": "BundleResource represents the content of a single resource from the bundle, like a YAML manifest.",
+        "properties": {
+          "content": {
+            "description": "The content of the resource, can be compressed.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "encoding": {
+            "description": "Encoding is either empty or \"base64+gz\".",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name of the resource, can include the bundle's internal path.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "rolloutStrategy": {
+      "description": "RolloutStrategy controls the rollout of bundles, by defining\npartitions, canaries and percentages for cluster availability.",
+      "properties": {
+        "autoPartitionSize": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A number or percentage of how to automatically partition clusters if no\nspecific partitioning strategy is configured.\ndefault: 25%"
+        },
+        "autoPartitionThreshold": {
+          "description": "AutoPartitionThreshold is the minimum number of clusters that need to be\npresent before auto-partitioning is enabled. If the number of target\nclusters is less than this value, all clusters will be placed in a single\npartition.\ndefault: 200",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "maxNew": {
+          "description": "MaxNew is the maximum number of new BundleDeployments that can be created\nin a single reconciliation. This limits the rate at which new deployments\nare staged when a bundle is first applied to many clusters.\ndefault: 50",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "maxUnavailable": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A number or percentage of clusters that can be unavailable during an update\nof a bundle. This follows the same basic approach as a deployment rollout\nstrategy. Once the number of clusters meets unavailable state update will be\npaused. Default value is 100% which doesn't take effect on update.\ndefault: 100%"
+        },
+        "maxUnavailablePartitions": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A number or percentage of cluster partitions that can be unavailable during\nan update of a bundle.\ndefault: 0"
+        },
+        "partitions": {
+          "description": "A list of definitions of partitions.  If any target clusters do not match\nthe configuration they are added to partitions at the end following the\nautoPartitionSize.",
+          "items": {
+            "description": "Partition defines a separate rollout strategy for a set of clusters.",
+            "properties": {
+              "clusterGroup": {
+                "description": "A cluster group name to include in this partition",
+                "type": "string"
+              },
+              "clusterGroupSelector": {
+                "description": "Selector matching cluster group labels to include in this partition",
+                "properties": {
+                  "matchExpressions": {
+                    "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                    "items": {
+                      "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                      "properties": {
+                        "key": {
+                          "description": "key is the label key that the selector applies to.",
+                          "type": "string"
+                        },
+                        "operator": {
+                          "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                          "type": "string"
+                        },
+                        "values": {
+                          "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "operator"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "type": "array"
+                  },
+                  "matchLabels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                    "type": "object"
+                  }
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "clusterName": {
+                "description": "ClusterName is the name of a cluster to include in this partition",
+                "type": "string"
+              },
+              "clusterSelector": {
+                "description": "Selector matching cluster labels to include in this partition",
+                "properties": {
+                  "matchExpressions": {
+                    "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                    "items": {
+                      "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                      "properties": {
+                        "key": {
+                          "description": "key is the label key that the selector applies to.",
+                          "type": "string"
+                        },
+                        "operator": {
+                          "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                          "type": "string"
+                        },
+                        "values": {
+                          "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "operator"
+                      ],
+                      "type": "object",
+                      "additionalProperties": false
+                    },
+                    "type": "array"
+                  },
+                  "matchLabels": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                    "type": "object"
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false
+              },
+              "maxUnavailable": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "A number or percentage of clusters that can be unavailable in this\npartition before this partition is treated as done.\ndefault: 10%"
+              },
+              "name": {
+                "description": "A user-friendly name given to the partition used for Display (optional).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "serviceAccount": {
+      "description": "ServiceAccount which will be used to perform this deployment.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targetCustomizationMode": {
+      "default": "FirstMatch",
+      "description": "TargetCustomizationMode controls how targetCustomizations from fleet.yaml\nare evaluated. \"FirstMatch\" (default) stops at the first matching entry.\n\"AllMatches\" applies all matching entries in order, merging them.",
+      "enum": [
+        "FirstMatch",
+        "AllMatches"
+      ],
+      "type": "string"
+    },
+    "targetRestrictions": {
+      "description": "TargetRestrictions is an allow list, which controls if a bundledeployment is created for a target.",
+      "items": {
+        "description": "BundleTargetRestriction is used internally by Fleet and should not be modified.\nIt acts as an allow list, restricting BundleDeployment creation to only those clusters\nthat are explicitly listed in the GitRepo targets.",
+        "properties": {
+          "clusterGroup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterGroupSelector": {
+            "description": "A label selector is a label query over a set of resources. The result of matchLabels and\nmatchExpressions are ANDed. An empty label selector matches all objects. A null\nlabel selector matches no objects.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterSelector": {
+            "description": "A label selector is a label query over a set of resources. The result of matchLabels and\nmatchExpressions are ANDed. An empty label selector matches all objects. A null\nlabel selector matches no objects.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "targets": {
+      "description": "Targets refer to the clusters which will be deployed to.\nTargets are evaluated in order and the first one to match is used.",
+      "items": {
+        "description": "BundleTarget declares clusters to deploy to. Fleet will merge the\nBundleDeploymentOptions from customizations into this struct.",
+        "properties": {
+          "allowedTargetNamespaceSelector": {
+            "description": "AllowedTargetNamespaceSelector restricts deployments to namespaces matching this selector.\nPropagated from GitRepoRestriction and validated by the agent on the downstream cluster.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterGroup": {
+            "description": "ClusterGroup to match a specific cluster group by name.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterGroupSelector": {
+            "description": "ClusterGroupSelector is a selector to match cluster groups.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterName": {
+            "description": "ClusterName to match a specific cluster by name that will be\nselected",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterSelector": {
+            "description": "ClusterSelector is a selector to match clusters. The structure is\nthe standard metav1.LabelSelector format. If clusterGroupSelector or\nclusterGroup is specified, clusterSelector will be used only to\nfurther refine the selection after clusterGroupSelector and\nclusterGroup is evaluated.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "correctDrift": {
+            "description": "CorrectDrift specifies how drift correction should work.",
+            "properties": {
+              "enabled": {
+                "description": "Enabled correct drift if true.",
+                "type": "boolean"
+              },
+              "force": {
+                "description": "Force helm rollback with --force option will be used if true. This will try to recreate all resources in the release.",
+                "type": "boolean"
+              },
+              "keepFailHistory": {
+                "description": "KeepFailHistory keeps track of failed rollbacks in the helm history.",
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "createNamespace": {
+            "description": "CreateNamespace controls whether Fleet creates the target namespace on\ndownstream clusters during Helm installs. When nil, the default behavior\nis to create the namespace (backward-compatible). Set to false by the\ncontroller when Policy requires a ServiceAccount and does not explicitly\nallow namespace creation. This does not affect namespaceLabels/\nnamespaceAnnotations patching, which is always attempted (when set) as\nthe deployment's ServiceAccount and gated by downstream RBAC.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "defaultNamespace": {
+            "description": "DefaultNamespace is the namespace to use for resources that do not\nspecify a namespace. This field is not used to enforce or lock down\nthe deployment to a specific namespace.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleteCRDResources": {
+            "description": "DeleteCRDResources deletes CRDs. Warning! this will also delete all your Custom Resources.",
+            "type": "boolean"
+          },
+          "deleteNamespace": {
+            "description": "DeleteNamespace can be used to delete the deployed namespace when removing the bundle",
+            "type": "boolean"
+          },
+          "diff": {
+            "description": "Diff can be used to ignore the modified state of objects which are amended at runtime.",
+            "properties": {
+              "comparePatches": {
+                "description": "ComparePatches match a resource and remove fields, or the resource itself from the check for modifications.",
+                "items": {
+                  "description": "ComparePatch matches a resource and removes fields from the check for modifications.",
+                  "properties": {
+                    "apiVersion": {
+                      "description": "APIVersion is the apiVersion of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jsonPointers": {
+                      "description": "JSONPointers ignore diffs at the given JSON pointers, e.g. /spec/replicas.\nEach entry must be a non-empty pointer starting with a slash; a\nKubernetes-style field path such as spec.replicas addresses nothing and is\nrejected. Escaping is the one the JSON patch library applies, which is\nlaxer than RFC 6901: \"~0\" and \"~1\" are read as \"~\" and \"/\", respectively, and any other\n\"~\" sequence is left as written.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "description": "Kind is the kind of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "Name is the name of the resource to match. Resources are matched by exact\nname first and, when the name does not match exactly, by matching it as a\nregular expression, so it must always be a valid Go regular expression.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "namespace": {
+                      "description": "Namespace is the namespace of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "operations": {
+                      "description": "Operations remove a JSON path from the resource.",
+                      "items": {
+                        "description": "Operation of a ComparePatch, usually:\n* \"remove\" to remove a specific path in a resource\n* \"ignore\" to remove the entire resource from checks for modifications.",
+                        "properties": {
+                          "op": {
+                            "description": "Op is the operation to perform on the matched resource. It must be one of\nthe JSON Patch operations \"add\", \"remove\", \"replace\" and \"test\", or\nFleet's own \"ignore\", which removes the entire resource from checks for\nmodifications. The JSON Patch operations \"copy\" and \"move\" are not\nsupported, because an Operation has no \"from\" field to encode them with.\nAny other value, including an empty one, makes the whole patch fail to\napply.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "path": {
+                            "description": "Path is the JSON pointer the operation applies to, e.g. /spec/replicas.\nIt must be a non-empty pointer starting with a slash; a Kubernetes-style\nfield path such as spec.replicas addresses nothing and is rejected. It is\nescaped like a JSONPointers entry, which is laxer than RFC 6901. Required\nunless Op is \"ignore\", which drops the whole resource from the comparison\nand never reads the path.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "value": {
+                            "description": "Value is usually empty.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "doNotDeploy": {
+            "description": "DoNotDeploy if set to true, will not deploy to this target.",
+            "type": "boolean"
+          },
+          "downstreamResources": {
+            "description": "DownstreamResources points to resources to be copied into downstream clusters, from the bundle's\nnamespace.",
+            "items": {
+              "description": "DownstreamResource contains identifiers for a resource to be copied from the parent bundle's namespace to each\ndownstream cluster.",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
+            "type": "array"
+          },
+          "forceSyncGeneration": {
+            "description": "ForceSyncGeneration is used to force a redeployment",
+            "format": "int64",
+            "type": "integer"
+          },
+          "helm": {
+            "description": "Helm options for the deployment, like the chart name, repo and values.",
+            "properties": {
+              "atomic": {
+                "description": "Atomic sets the --atomic flag when Helm is performing an upgrade",
+                "type": "boolean"
+              },
+              "chart": {
+                "description": "Chart can refer to any go-getter URL or OCI registry based helm\nchart URL. The chart will be downloaded.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disableDNS": {
+                "description": "DisableDNS can be used to customize Helm's EnableDNS option, which Fleet sets to `true` by default.",
+                "type": "boolean"
+              },
+              "disableDependencyUpdate": {
+                "description": "DisableDependencyUpdate allows skipping chart dependencies update",
+                "type": "boolean"
+              },
+              "disablePreProcess": {
+                "description": "DisablePreProcess disables template processing in values",
+                "type": "boolean"
+              },
+              "force": {
+                "description": "Force allows to override immutable resources. This could be dangerous.",
+                "type": "boolean"
+              },
+              "maxHistory": {
+                "description": "MaxHistory limits the maximum number of revisions saved per release by Helm.",
+                "type": "integer"
+              },
+              "preserveOnReplace": {
+                "description": "PreserveOnReplace lists fields which are kept from the live object when\nan object is replaced, which happens with helm.force or\ncorrectDrift.force. A replace sends the whole object, so fields set on\nthe server after its creation (e.g. the volumeName of a bound\nPersistentVolumeClaim) would otherwise be cleared, which the API server\nmay reject. A field is only copied when the deployed manifest leaves it\nunset, except for a list with a mergeKey (see PreservedPath). Without\nhelm.force or correctDrift.force, this has no effect. Rules from the\nbundle and from matching target customizations are combined, and all\nrules matching an object apply, so their paths add up; identical rules\nare deduplicated. Changing these rules redeploys the bundle.",
+                "items": {
+                  "description": "PreserveOnReplaceRule matches objects and lists the fields to keep from\ntheir live version when they are replaced.",
+                  "properties": {
+                    "apiVersion": {
+                      "description": "APIVersion is the apiVersion of the objects to match, e.g. v1. It must\nequal the apiVersion the chart renders: apps/v1beta1 does not match an\nobject rendered as apps/v1.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "Kind is the kind of the objects to match, e.g. PersistentVolumeClaim.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "Name is the name of the objects to match, exactly. It takes precedence\nover NameRegex: if both are set, NameRegex is ignored. Empty, with no\nNameRegex, matches any name.",
+                      "type": "string"
+                    },
+                    "nameRegex": {
+                      "description": "NameRegex is an unanchored Go regular expression matching the names of\nthe objects to match. As it is unanchored, pvc-1 also matches my-pvc-10:\nuse ^pvc-1$, or Name, to match one name only. It is ignored, and not\nvalidated, if Name is set.",
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "description": "Namespace is the namespace of the objects to match, exactly. Empty\nmatches any namespace.",
+                      "type": "string"
+                    },
+                    "paths": {
+                      "description": "Paths are the fields to keep from the live object.",
+                      "items": {
+                        "description": "PreservedPath is a field kept from the live object when an object is\nreplaced.",
+                        "properties": {
+                          "mergeKey": {
+                            "description": "MergeKey, if set, merges a list of objects instead of copying it only\nwhen unset: live items whose MergeKey field has a value not found in the\ndeployed list are appended to it. It only applies to lists of objects:\nlive items which are not objects are not merged, although a live list\nis still copied whole when the deployed object leaves it unset. As long\nas the rule exists, an item removed from the manifest is added back from\nthe live object on every replace.\nE.g. with path /spec/volumes and mergeKey name, a manifest with volumes\n[{name: b, ...}] and a live object with volumes [{name: z}, {name: b},\n{name: a}] are replaced with volumes [{name: b, ...}, {name: z},\n{name: a}]: the manifest's items come first and win, then the live items\nwhose name the manifest lacks, in live order.",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "Path is a JSON pointer (RFC 6901) to the field, e.g. /spec/volumeName.\nA \"[key]\" token indicates that Fleet should iterate over the items of a\nlist, pairing each item of the manifest (object to be deployed) with the\nlive item, based on both having the same value of the key field. E.g.\n/spec/containers/[name]/volumeMounts pairs containers by name and\npreserves the volumeMounts of each pair. A \"[key]\" token must follow a\nfield and be followed by one, so lists of lists cannot be\naddressed, and neither can a field whose name starts with \"[\" and ends\nwith \"]\". The live value is copied when the deployed object leaves the\nfield unset or null, unless MergeKey is set. Helm always sets some\nannotations and labels, e.g. meta.helm.sh/release-name, so\n/metadata/annotations and /metadata/labels are never unset: use\n/metadata/annotations/<key> to keep one annotation. Paths below\n/status, /apiVersion, /kind, /metadata/name, /metadata/namespace,\n/metadata/uid, /metadata/resourceVersion, /metadata/generation,\n/metadata/creationTimestamp, /metadata/deletionTimestamp and\n/metadata/managedFields are not allowed.",
+                            "minLength": 2,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path"
+                        ],
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "apiVersion",
+                    "kind",
+                    "paths"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "releaseName": {
+                "description": "ReleaseName sets a custom release name to deploy the chart as. If\nnot specified a release name will be generated by combining the\ninvoking GitRepo.name + GitRepo.path.",
+                "maxLength": 53,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "repo": {
+                "description": "Repo is the name of the HTTPS helm repo to download the chart from.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "skipSchemaValidation": {
+                "description": "SkipSchemaValidation allows skipping schema validation against the chart values",
+                "type": "boolean"
+              },
+              "takeOwnership": {
+                "description": "TakeOwnership makes helm skip the check for its own annotations",
+                "type": "boolean"
+              },
+              "templateValues": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Template Values passed to Helm. It is possible to specify the keys and values\nas go template strings. Unlike .values, content of each key will be templated\nfirst, before serializing to yaml. This allows to template complex values,\nlike ranges and maps.\ntemplateValues keys have precedence over values keys in case of conflict.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "timeoutSeconds": {
+                "description": "TimeoutSeconds is the time to wait for Helm operations.",
+                "type": "integer"
+              },
+              "values": {
+                "description": "Values passed to Helm. It is possible to specify the keys and values\nas go template strings.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "valuesFiles": {
+                "description": "ValuesFiles is a list of files to load values from.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "valuesFrom": {
+                "description": "ValuesFrom loads the values from configmaps and secrets.",
+                "items": {
+                  "description": "Define helm values that can come from configmap, secret or external. Credit: https://github.com/fluxcd/helm-operator/blob/0cfea875b5d44bea995abe7324819432070dfbdc/pkg/apis/helm.fluxcd.io/v1/types_helmrelease.go#L439",
+                  "properties": {
+                    "configMapKeyRef": {
+                      "description": "The reference to a config map with release values.",
+                      "properties": {
+                        "key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "description": "Name of a resource in the same namespace as the referent.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "namespace": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "secretKeyRef": {
+                      "description": "The reference to a secret with release values.",
+                      "properties": {
+                        "key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "description": "Name of a resource in the same namespace as the referent.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "namespace": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "version": {
+                "description": "Version of the chart to download",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "waitForJobs": {
+                "description": "WaitForJobs if set and timeoutSeconds provided, will wait until all\nJobs have been completed before marking the GitRepo as ready. It\nwill wait for as long as timeoutSeconds",
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "ignore": {
+            "description": "IgnoreOptions can be used to ignore fields when monitoring the bundle.",
+            "properties": {
+              "conditions": {
+                "description": "Conditions is a list of conditions to be ignored when monitoring the Bundle.",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "keepResources": {
+            "description": "KeepResources can be used to keep the deployed resources when removing the bundle",
+            "type": "boolean"
+          },
+          "kustomize": {
+            "description": "Kustomize options for the deployment, like the dir containing the\nkustomization.yaml file.",
+            "properties": {
+              "dir": {
+                "description": "Dir points to a custom folder for kustomize resources. This folder must contain\na kustomization.yaml file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name of target. This value is largely for display and logging. If\nnot specified a default name of the format \"target000\" will be used",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "TargetNamespace if present will assign all resource to this\nnamespace and if any cluster scoped resource exists the deployment\nwill fail.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "namespaceAnnotations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "NamespaceAnnotations are annotations that will be appended to the namespace created by Fleet.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "namespaceLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "NamespaceLabels are labels that will be appended to the namespace created by Fleet.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "overwrites": {
+            "description": "Overwrites indicates which resources, if any, come from this bundle and overwrite another existing bundle.\nThis flag is set internally by Fleet, and should not be altered by users.",
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
+            "type": "array"
+          },
+          "serviceAccount": {
+            "description": "ServiceAccount which will be used to perform this deployment.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yaml": {
+            "description": "YAML options, if using raw YAML these are names that map to\noverlays/{name} files that will be used to replace or patch a resource.",
+            "properties": {
+              "overlays": {
+                "description": "Overlays is a list of names that maps to folders in \"overlays/\".\nIf you wish to customize the file ./subdir/resource.yaml then a file\n./overlays/myoverlay/subdir/resource.yaml will replace the base\nfile.\nA file named ./overlays/myoverlay/subdir/resource_patch.yaml will patch the base file.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "valuesHash": {
+      "description": "ValuesHash is the hash of the values used to render the Helm chart.\nIt changes when any values from fleet.yaml, values from ValuesFiles or values from target\ncustomization changes.",
+      "type": "string"
+    },
+    "yaml": {
+      "description": "YAML options, if using raw YAML these are names that map to\noverlays/{name} files that will be used to replace or patch a resource.",
+      "properties": {
+        "overlays": {
+          "description": "Overlays is a list of names that maps to folders in \"overlays/\".\nIf you wish to customize the file ./subdir/resource.yaml then a file\n./overlays/myoverlay/subdir/resource.yaml will replace the base\nfile.\nA file named ./overlays/myoverlay/subdir/resource_patch.yaml will patch the base file.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "targetCustomizations": {
+      "description": "Targets refer to the clusters which will be deployed to.\nTargets are evaluated in order and the first one to match is used.",
+      "items": {
+        "description": "BundleTarget declares clusters to deploy to. Fleet will merge the\nBundleDeploymentOptions from customizations into this struct.",
+        "properties": {
+          "allowedTargetNamespaceSelector": {
+            "description": "AllowedTargetNamespaceSelector restricts deployments to namespaces matching this selector.\nPropagated from GitRepoRestriction and validated by the agent on the downstream cluster.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterGroup": {
+            "description": "ClusterGroup to match a specific cluster group by name.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterGroupSelector": {
+            "description": "ClusterGroupSelector is a selector to match cluster groups.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterName": {
+            "description": "ClusterName to match a specific cluster by name that will be\nselected",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterSelector": {
+            "description": "ClusterSelector is a selector to match clusters. The structure is\nthe standard metav1.LabelSelector format. If clusterGroupSelector or\nclusterGroup is specified, clusterSelector will be used only to\nfurther refine the selection after clusterGroupSelector and\nclusterGroup is evaluated.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "correctDrift": {
+            "description": "CorrectDrift specifies how drift correction should work.",
+            "properties": {
+              "enabled": {
+                "description": "Enabled correct drift if true.",
+                "type": "boolean"
+              },
+              "force": {
+                "description": "Force helm rollback with --force option will be used if true. This will try to recreate all resources in the release.",
+                "type": "boolean"
+              },
+              "keepFailHistory": {
+                "description": "KeepFailHistory keeps track of failed rollbacks in the helm history.",
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "createNamespace": {
+            "description": "CreateNamespace controls whether Fleet creates the target namespace on\ndownstream clusters during Helm installs. When nil, the default behavior\nis to create the namespace (backward-compatible). Set to false by the\ncontroller when Policy requires a ServiceAccount and does not explicitly\nallow namespace creation. This does not affect namespaceLabels/\nnamespaceAnnotations patching, which is always attempted (when set) as\nthe deployment's ServiceAccount and gated by downstream RBAC.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "defaultNamespace": {
+            "description": "DefaultNamespace is the namespace to use for resources that do not\nspecify a namespace. This field is not used to enforce or lock down\nthe deployment to a specific namespace.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleteCRDResources": {
+            "description": "DeleteCRDResources deletes CRDs. Warning! this will also delete all your Custom Resources.",
+            "type": "boolean"
+          },
+          "deleteNamespace": {
+            "description": "DeleteNamespace can be used to delete the deployed namespace when removing the bundle",
+            "type": "boolean"
+          },
+          "diff": {
+            "description": "Diff can be used to ignore the modified state of objects which are amended at runtime.",
+            "properties": {
+              "comparePatches": {
+                "description": "ComparePatches match a resource and remove fields, or the resource itself from the check for modifications.",
+                "items": {
+                  "description": "ComparePatch matches a resource and removes fields from the check for modifications.",
+                  "properties": {
+                    "apiVersion": {
+                      "description": "APIVersion is the apiVersion of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "jsonPointers": {
+                      "description": "JSONPointers ignore diffs at the given JSON pointers, e.g. /spec/replicas.\nEach entry must be a non-empty pointer starting with a slash; a\nKubernetes-style field path such as spec.replicas addresses nothing and is\nrejected. Escaping is the one the JSON patch library applies, which is\nlaxer than RFC 6901: \"~0\" and \"~1\" are read as \"~\" and \"/\", respectively, and any other\n\"~\" sequence is left as written.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "description": "Kind is the kind of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "description": "Name is the name of the resource to match. Resources are matched by exact\nname first and, when the name does not match exactly, by matching it as a\nregular expression, so it must always be a valid Go regular expression.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "namespace": {
+                      "description": "Namespace is the namespace of the resource to match.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "operations": {
+                      "description": "Operations remove a JSON path from the resource.",
+                      "items": {
+                        "description": "Operation of a ComparePatch, usually:\n* \"remove\" to remove a specific path in a resource\n* \"ignore\" to remove the entire resource from checks for modifications.",
+                        "properties": {
+                          "op": {
+                            "description": "Op is the operation to perform on the matched resource. It must be one of\nthe JSON Patch operations \"add\", \"remove\", \"replace\" and \"test\", or\nFleet's own \"ignore\", which removes the entire resource from checks for\nmodifications. The JSON Patch operations \"copy\" and \"move\" are not\nsupported, because an Operation has no \"from\" field to encode them with.\nAny other value, including an empty one, makes the whole patch fail to\napply.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "path": {
+                            "description": "Path is the JSON pointer the operation applies to, e.g. /spec/replicas.\nIt must be a non-empty pointer starting with a slash; a Kubernetes-style\nfield path such as spec.replicas addresses nothing and is rejected. It is\nescaped like a JSONPointers entry, which is laxer than RFC 6901. Required\nunless Op is \"ignore\", which drops the whole resource from the comparison\nand never reads the path.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "value": {
+                            "description": "Value is usually empty.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "doNotDeploy": {
+            "description": "DoNotDeploy if set to true, will not deploy to this target.",
+            "type": "boolean"
+          },
+          "downstreamResources": {
+            "description": "DownstreamResources points to resources to be copied into downstream clusters, from the bundle's\nnamespace.",
+            "items": {
+              "description": "DownstreamResource contains identifiers for a resource to be copied from the parent bundle's namespace to each\ndownstream cluster.",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
+            "type": "array"
+          },
+          "forceSyncGeneration": {
+            "description": "ForceSyncGeneration is used to force a redeployment",
+            "format": "int64",
+            "type": "integer"
+          },
+          "helm": {
+            "description": "Helm options for the deployment, like the chart name, repo and values.",
+            "properties": {
+              "atomic": {
+                "description": "Atomic sets the --atomic flag when Helm is performing an upgrade",
+                "type": "boolean"
+              },
+              "chart": {
+                "description": "Chart can refer to any go-getter URL or OCI registry based helm\nchart URL. The chart will be downloaded.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disableDNS": {
+                "description": "DisableDNS can be used to customize Helm's EnableDNS option, which Fleet sets to `true` by default.",
+                "type": "boolean"
+              },
+              "disableDependencyUpdate": {
+                "description": "DisableDependencyUpdate allows skipping chart dependencies update",
+                "type": "boolean"
+              },
+              "disablePreProcess": {
+                "description": "DisablePreProcess disables template processing in values",
+                "type": "boolean"
+              },
+              "force": {
+                "description": "Force allows to override immutable resources. This could be dangerous.",
+                "type": "boolean"
+              },
+              "maxHistory": {
+                "description": "MaxHistory limits the maximum number of revisions saved per release by Helm.",
+                "type": "integer"
+              },
+              "preserveOnReplace": {
+                "description": "PreserveOnReplace lists fields which are kept from the live object when\nan object is replaced, which happens with helm.force or\ncorrectDrift.force. A replace sends the whole object, so fields set on\nthe server after its creation (e.g. the volumeName of a bound\nPersistentVolumeClaim) would otherwise be cleared, which the API server\nmay reject. A field is only copied when the deployed manifest leaves it\nunset, except for a list with a mergeKey (see PreservedPath). Without\nhelm.force or correctDrift.force, this has no effect. Rules from the\nbundle and from matching target customizations are combined, and all\nrules matching an object apply, so their paths add up; identical rules\nare deduplicated. Changing these rules redeploys the bundle.",
+                "items": {
+                  "description": "PreserveOnReplaceRule matches objects and lists the fields to keep from\ntheir live version when they are replaced.",
+                  "properties": {
+                    "apiVersion": {
+                      "description": "APIVersion is the apiVersion of the objects to match, e.g. v1. It must\nequal the apiVersion the chart renders: apps/v1beta1 does not match an\nobject rendered as apps/v1.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "Kind is the kind of the objects to match, e.g. PersistentVolumeClaim.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "Name is the name of the objects to match, exactly. It takes precedence\nover NameRegex: if both are set, NameRegex is ignored. Empty, with no\nNameRegex, matches any name.",
+                      "type": "string"
+                    },
+                    "nameRegex": {
+                      "description": "NameRegex is an unanchored Go regular expression matching the names of\nthe objects to match. As it is unanchored, pvc-1 also matches my-pvc-10:\nuse ^pvc-1$, or Name, to match one name only. It is ignored, and not\nvalidated, if Name is set.",
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "description": "Namespace is the namespace of the objects to match, exactly. Empty\nmatches any namespace.",
+                      "type": "string"
+                    },
+                    "paths": {
+                      "description": "Paths are the fields to keep from the live object.",
+                      "items": {
+                        "description": "PreservedPath is a field kept from the live object when an object is\nreplaced.",
+                        "properties": {
+                          "mergeKey": {
+                            "description": "MergeKey, if set, merges a list of objects instead of copying it only\nwhen unset: live items whose MergeKey field has a value not found in the\ndeployed list are appended to it. It only applies to lists of objects:\nlive items which are not objects are not merged, although a live list\nis still copied whole when the deployed object leaves it unset. As long\nas the rule exists, an item removed from the manifest is added back from\nthe live object on every replace.\nE.g. with path /spec/volumes and mergeKey name, a manifest with volumes\n[{name: b, ...}] and a live object with volumes [{name: z}, {name: b},\n{name: a}] are replaced with volumes [{name: b, ...}, {name: z},\n{name: a}]: the manifest's items come first and win, then the live items\nwhose name the manifest lacks, in live order.",
+                            "type": "string"
+                          },
+                          "path": {
+                            "description": "Path is a JSON pointer (RFC 6901) to the field, e.g. /spec/volumeName.\nA \"[key]\" token indicates that Fleet should iterate over the items of a\nlist, pairing each item of the manifest (object to be deployed) with the\nlive item, based on both having the same value of the key field. E.g.\n/spec/containers/[name]/volumeMounts pairs containers by name and\npreserves the volumeMounts of each pair. A \"[key]\" token must follow a\nfield and be followed by one, so lists of lists cannot be\naddressed, and neither can a field whose name starts with \"[\" and ends\nwith \"]\". The live value is copied when the deployed object leaves the\nfield unset or null, unless MergeKey is set. Helm always sets some\nannotations and labels, e.g. meta.helm.sh/release-name, so\n/metadata/annotations and /metadata/labels are never unset: use\n/metadata/annotations/<key> to keep one annotation. Paths below\n/status, /apiVersion, /kind, /metadata/name, /metadata/namespace,\n/metadata/uid, /metadata/resourceVersion, /metadata/generation,\n/metadata/creationTimestamp, /metadata/deletionTimestamp and\n/metadata/managedFields are not allowed.",
+                            "minLength": 2,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path"
+                        ],
+                        "type": "object",
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "apiVersion",
+                    "kind",
+                    "paths"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "releaseName": {
+                "description": "ReleaseName sets a custom release name to deploy the chart as. If\nnot specified a release name will be generated by combining the\ninvoking GitRepo.name + GitRepo.path.",
+                "maxLength": 53,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "repo": {
+                "description": "Repo is the name of the HTTPS helm repo to download the chart from.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "skipSchemaValidation": {
+                "description": "SkipSchemaValidation allows skipping schema validation against the chart values",
+                "type": "boolean"
+              },
+              "takeOwnership": {
+                "description": "TakeOwnership makes helm skip the check for its own annotations",
+                "type": "boolean"
+              },
+              "templateValues": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Template Values passed to Helm. It is possible to specify the keys and values\nas go template strings. Unlike .values, content of each key will be templated\nfirst, before serializing to yaml. This allows to template complex values,\nlike ranges and maps.\ntemplateValues keys have precedence over values keys in case of conflict.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "timeoutSeconds": {
+                "description": "TimeoutSeconds is the time to wait for Helm operations.",
+                "type": "integer"
+              },
+              "values": {
+                "description": "Values passed to Helm. It is possible to specify the keys and values\nas go template strings.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "valuesFiles": {
+                "description": "ValuesFiles is a list of files to load values from.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "valuesFrom": {
+                "description": "ValuesFrom loads the values from configmaps and secrets.",
+                "items": {
+                  "description": "Define helm values that can come from configmap, secret or external. Credit: https://github.com/fluxcd/helm-operator/blob/0cfea875b5d44bea995abe7324819432070dfbdc/pkg/apis/helm.fluxcd.io/v1/types_helmrelease.go#L439",
+                  "properties": {
+                    "configMapKeyRef": {
+                      "description": "The reference to a config map with release values.",
+                      "properties": {
+                        "key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "description": "Name of a resource in the same namespace as the referent.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "namespace": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "secretKeyRef": {
+                      "description": "The reference to a secret with release values.",
+                      "properties": {
+                        "key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "description": "Name of a resource in the same namespace as the referent.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "namespace": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "version": {
+                "description": "Version of the chart to download",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "waitForJobs": {
+                "description": "WaitForJobs if set and timeoutSeconds provided, will wait until all\nJobs have been completed before marking the GitRepo as ready. It\nwill wait for as long as timeoutSeconds",
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "additionalProperties": false
+          },
+          "ignore": {
+            "description": "IgnoreOptions can be used to ignore fields when monitoring the bundle.",
+            "properties": {
+              "conditions": {
+                "description": "Conditions is a list of conditions to be ignored when monitoring the Bundle.",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "keepResources": {
+            "description": "KeepResources can be used to keep the deployed resources when removing the bundle",
+            "type": "boolean"
+          },
+          "kustomize": {
+            "description": "Kustomize options for the deployment, like the dir containing the\nkustomization.yaml file.",
+            "properties": {
+              "dir": {
+                "description": "Dir points to a custom folder for kustomize resources. This folder must contain\na kustomization.yaml file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name of target. This value is largely for display and logging. If\nnot specified a default name of the format \"target000\" will be used",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "TargetNamespace if present will assign all resource to this\nnamespace and if any cluster scoped resource exists the deployment\nwill fail.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "namespaceAnnotations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "NamespaceAnnotations are annotations that will be appended to the namespace created by Fleet.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "namespaceLabels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "NamespaceLabels are labels that will be appended to the namespace created by Fleet.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "overwrites": {
+            "description": "Overwrites indicates which resources, if any, come from this bundle and overwrite another existing bundle.\nThis flag is set internally by Fleet, and should not be altered by users.",
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
+            "type": "array"
+          },
+          "serviceAccount": {
+            "description": "ServiceAccount which will be used to perform this deployment.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yaml": {
+            "description": "YAML options, if using raw YAML these are names that map to\noverlays/{name} files that will be used to replace or patch a resource.",
+            "properties": {
+              "overlays": {
+                "description": "Overlays is a list of names that maps to folders in \"overlays/\".\nIf you wish to customize the file ./subdir/resource.yaml then a file\n./overlays/myoverlay/subdir/resource.yaml will replace the base\nfile.\nA file named ./overlays/myoverlay/subdir/resource_patch.yaml will patch the base file.",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "overrideTargets": {
+      "description": "Targets is a list of targets this repo will deploy to.",
+      "items": {
+        "description": "GitTarget is a cluster or cluster group to deploy to.",
+        "properties": {
+          "clusterGroup": {
+            "description": "ClusterGroup is the name of a cluster group in the same namespace as the clusters.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterGroupSelector": {
+            "description": "ClusterGroupSelector is a label selector to select cluster groups.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "clusterName": {
+            "description": "ClusterName is the name of a cluster.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clusterSelector": {
+            "description": "ClusterSelector is a label selector to select clusters.",
+            "properties": {
+              "matchExpressions": {
+                "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
+                "items": {
+                  "description": "A label selector requirement is a selector that contains values, a key, and an operator that\nrelates the key and values.",
+                  "properties": {
+                    "key": {
+                      "description": "key is the label key that the selector applies to.",
+                      "type": "string"
+                    },
+                    "operator": {
+                      "description": "operator represents a key's relationship to a set of values.\nValid operators are In, NotIn, Exists and DoesNotExist.",
+                      "type": "string"
+                    },
+                    "values": {
+                      "description": "values is an array of string values. If the operator is In or NotIn,\nthe values array must be non-empty. If the operator is Exists or DoesNotExist,\nthe values array must be empty. This array is replaced during a strategic\nmerge patch.",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "operator"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "type": "array"
+              },
+              "matchLabels": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels\nmap is equivalent to an element of matchExpressions, whose key field is \"key\", the\noperator is \"In\", and the values array contains only \"value\". The requirements are ANDed.",
+                "type": "object"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the name of this target.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
+      "type": "array"
+    },
+    "imageScans": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

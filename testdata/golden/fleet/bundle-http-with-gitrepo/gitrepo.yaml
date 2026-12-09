@@ -1,0 +1,13 @@
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: ingress-nginx
+  namespace: fleet-default
+spec:
+  repo: https://github.com/org/fleet-bundles
+  branch: main
+  paths:
+    - apps/ingress-nginx
+  pollingInterval: 10m
+  correctDrift:
+    enabled: true

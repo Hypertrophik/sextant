@@ -1,0 +1,41 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: podinfo
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  releaseName: podinfo
+  targetNamespace: podinfo
+  chartRef:
+    kind: OCIRepository
+    name: podinfo
+  install:
+    createNamespace: true
+    crds: CreateReplace
+    serverSideApply: true
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    serverSideApply: enabled
+    remediation:
+      retries: 3
+  driftDetection:
+    mode: enabled
+    ignore:
+      - paths:
+          - /spec/replicas
+        target:
+          group: apps
+          version: v1
+          kind: Deployment
+  dependsOn:
+    - name: ingress-nginx
+  values:
+    replicaCount: 3
+  valuesFrom:
+    - kind: ConfigMap
+      name: podinfo-config
+      valuesKey: values.yaml

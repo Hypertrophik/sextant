@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: podinfo
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  releaseName: podinfo
+  targetNamespace: podinfo
+  chartRef:
+    kind: OCIRepository
+    name: podinfo
+  install:
+    createNamespace: true
+    crds: CreateReplace
+    serverSideApply: true
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    serverSideApply: enabled
+    remediation:
+      retries: 3
+  driftDetection:
+    mode: enabled
+  values:
+    replicaCount: 2

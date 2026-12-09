@@ -1,0 +1,43 @@
+# Build output
+/sextant
+/gitops-translator
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# Default `sextant generate` output base (./deploy) — local runs, not source
+/deploy/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+kubeconfig
+*.kubeconfig.yaml
+.netrc
+.docker/config.json
+*.age
+*.sops.*.dec
+
+# Downloaded / packaged charts
+*.tgz
+
+# Local agent / editor settings
+.claude/settings.local.json
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS / tooling
+.DS_Store
+Thumbs.db
+__pycache__/

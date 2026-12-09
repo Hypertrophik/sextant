@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: podinfo
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - cluster: staging-cluster
+            name: staging
+            namespace: podinfo-staging
+          - cluster: prod-cluster
+            name: prod
+            namespace: podinfo-prod
+  template:
+    metadata:
+      name: '{{name}}-podinfo'
+      namespace: argocd
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      source:
+        repoURL: ghcr.io/stefanprodan/charts
+        chart: podinfo
+        targetRevision: 6.17.0
+        helm:
+          releaseName: podinfo
+      destination:
+        name: '{{cluster}}'
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated:
+          enabled: true
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - Replace=true
+        retry:
+          limit: 3

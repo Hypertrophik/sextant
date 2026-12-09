@@ -1,0 +1,21 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: my-app
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  releaseName: my-app
+  targetNamespace: apps
+  chart:
+    spec:
+      chart: ./charts/my-app
+      sourceRef:
+        kind: GitRepository
+        name: my-app
+      interval: 10m
+      valuesFiles:
+        - values-prod.yaml
+  install:
+    createNamespace: true

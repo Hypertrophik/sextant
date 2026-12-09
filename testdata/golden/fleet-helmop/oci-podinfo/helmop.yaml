@@ -1,0 +1,24 @@
+apiVersion: fleet.cattle.io/v1alpha1
+kind: HelmOp
+metadata:
+  name: podinfo
+  namespace: fleet-default
+spec:
+  defaultNamespace: podinfo
+  createNamespace: true
+  helm:
+    releaseName: podinfo
+    repo: oci://ghcr.io/stefanprodan/charts/podinfo
+    version: 6.17.0
+    values:
+      replicaCount: 2
+    timeoutSeconds: 300
+  correctDrift:
+    enabled: true
+  pollingInterval: 10m
+  helmSecretName: oci-secret
+  targets:
+    - name: production
+      clusterSelector:
+        matchLabels:
+          env: production

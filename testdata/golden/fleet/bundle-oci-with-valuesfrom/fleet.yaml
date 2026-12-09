@@ -1,0 +1,21 @@
+name: podinfo
+defaultNamespace: podinfo
+createNamespace: true
+helm:
+  releaseName: podinfo
+  repo: oci://ghcr.io/stefanprodan/charts/podinfo
+  version: 6.17.0
+  valuesFrom:
+    - configMapKeyRef:
+        name: podinfo-cfg
+        key: values.yaml
+        namespace: podinfo
+  timeoutSeconds: 300
+dependsOn:
+  - name: ingress-nginx
+diff:
+  comparePatches:
+    - apiVersion: apps/v1
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas

@@ -1,0 +1,22 @@
+name: ingress-nginx
+defaultNamespace: ingress-nginx
+createNamespace: true
+helm:
+  releaseName: ingress-nginx
+  repo: https://kubernetes.github.io/ingress-nginx
+  chart: ingress-nginx
+  version: 4.12.0
+  valuesFiles:
+    - values.yaml
+  timeoutSeconds: 300
+correctDrift:
+  enabled: true
+targetCustomizations:
+  - name: prod
+    clusterSelector:
+      matchLabels:
+        env: prod
+    helm:
+      values:
+        controller:
+          replicaCount: 5

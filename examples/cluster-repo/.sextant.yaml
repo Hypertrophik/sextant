@@ -1,0 +1,36 @@
+version: v1
+name: prod-platform
+format: flux
+topology: environments
+gitRepoUrl: https://github.com/acme/prod-platform-gitops.git
+gitBranch: main
+fluxGitSourceName: flux-system
+argoProject: default
+tiers:
+  - name: crds
+    order: 0
+    wait: true
+  - name: infrastructure
+    order: 1
+    dependsOn:
+      - crds
+    wait: true
+  - name: observability
+    order: 2
+    dependsOn:
+      - infrastructure
+    wait: true
+  - name: apps
+    order: 3
+    dependsOn:
+      - observability
+environments:
+  - name: dev
+    labels:
+      env: dev
+  - name: staging
+    labels:
+      env: staging
+  - name: prod
+    labels:
+      env: prod
