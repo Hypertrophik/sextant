@@ -352,6 +352,24 @@ func parseApplicationSpec(
 	if strings.HasPrefix(targetNS, "{{") {
 		targetNS = ""
 	}
+	if targetNS == "" && len(targets) > 0 {
+		commonNS := targets[0].Namespace
+		if commonNS != "" {
+			allSame := true
+			for _, t := range targets[1:] {
+				if t.Namespace != commonNS {
+					allSame = false
+					break
+				}
+			}
+			if allSame {
+				targetNS = commonNS
+				for i := range targets {
+					targets[i].Namespace = ""
+				}
+			}
+		}
+	}
 	if strings.HasPrefix(destName, "{{") {
 		destName = ""
 	}

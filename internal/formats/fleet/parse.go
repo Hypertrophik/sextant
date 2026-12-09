@@ -569,10 +569,14 @@ func parseFleetComparePatches(m map[string]any) []ir.IgnoreRule {
 		}
 		apiVer := yamlutil.GetString(p, "apiVersion")
 		group := ""
-		version := apiVer
+		version := ""
 		if g, v, found := strings.Cut(apiVer, "/"); found {
 			group = g
 			version = v
+		} else if isK8sAPIVersion(apiVer) {
+			version = apiVer
+		} else {
+			group = apiVer
 		}
 		out = append(out, ir.IgnoreRule{
 			Group:        group,
@@ -584,6 +588,13 @@ func parseFleetComparePatches(m map[string]any) []ir.IgnoreRule {
 		})
 	}
 	return out
+}
+
+func isK8sAPIVersion(s string) bool {
+	if len(s) < 2 || s[0] != 'v' || s[1] < '0' || s[1] > '9' {
+		return false
+	}
+	return !strings.Contains(s, ".")
 }
 
 func parseTargets(raw []any) []ir.TargetOverride {

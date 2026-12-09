@@ -587,3 +587,229 @@ diff:
 		}
 	})
 }
+
+func TestRoundTripFormatMatrix(t *testing.T) {
+	reg := formats.NewDefaultRegistry()
+	val := validate.Default()
+
+	helmFormats := []ir.Format{
+		ir.FormatFlux,
+		ir.FormatArgo,
+		ir.FormatFleetBundle,
+		ir.FormatFleetHelmOp,
+	}
+
+	renderOptsFor := func(fmt ir.Format) ir.RenderOptions {
+		return ir.RenderOptions{
+			FleetIncludeGitRepo:     fmt == ir.FormatFleetBundle,
+			FleetGitRepoURL:         "https://github.com/org/bundles",
+			FleetGitBranch:          "main",
+			FleetSeparateValuesFile: fmt == ir.FormatFleetBundle,
+			FleetDefaultAllClusters: fmt == ir.FormatFleetHelmOp,
+		}
+	}
+
+	filePaths := func(files []ir.GeneratedFile) []string {
+		out := make([]string, len(files))
+		for i, f := range files {
+			out[i] = f.Path
+		}
+		return out
+	}
+
+	helmSeeds := []struct {
+		name string
+		spec *ir.DeploymentSpec
+	}{
+		{
+			name: "http-helm-with-ignore",
+			spec: &ir.DeploymentSpec{
+				Name:            "ingress-nginx",
+				TargetNamespace: "ingress-nginx",
+				Source: ir.ChartSource{
+					Kind:    ir.SourceHelmRepo,
+					RepoURL: "https://kubernetes.github.io/ingress-nginx",
+					Chart:   "ingress-nginx",
+					Version: "4.12.0",
+				},
+				Values: map[string]any{
+					"controller": map[string]any{"replicaCount": 2},
+				},
+				IgnoreDifferences: []ir.IgnoreRule{
+					{
+						Group:        "apps",
+						Kind:         "Deployment",
+						JSONPointers: []string{"/spec/replicas"},
+					},
+				},
+				Sync: ir.ProductionSyncPolicy(),
+			},
+		},
+		{
+			name: "oci-helm-with-ignore",
+			spec: &ir.DeploymentSpec{
+				Name:            "podinfo",
+				TargetNamespace: "podinfo",
+				Source: ir.ChartSource{
+					Kind:           ir.SourceOCI,
+					Registry:       "ghcr.io",
+					RepositoryPath: "stefanprodan/charts",
+					Chart:          "podinfo",
+					Version:        "6.17.0",
+				},
+				Values: map[string]any{
+					"replicaCount": 3,
+				},
+				IgnoreDifferences: []ir.IgnoreRule{
+					{
+						Group:        "apps",
+						Kind:         "Deployment",
+						JSONPointers: []string{"/spec/replicas"},
+					},
+				},
+				Sync: ir.ProductionSyncPolicy(),
+			},
+		},
+	}
+
+	for _, seed := range helmSeeds {
+		for _, fmtA := range helmFormats {
+			adapterA, err := reg.Get(fmtA)
+			if err != nil {
+				t.Fatal(err)
+			}
+			origA, err := adapterA.Render(seed.spec, renderOptsFor(fmtA))
+			if err != nil {
+				t.Fatalf("seed render %s/%s: %v", seed.name, fmtA, err)
+			}
+
+			for _, fmtB := range helmFormats {
+				if fmtA == fmtB {
+					continue
+				}
+				t.Run(seed.name+"/"+string(fmtA)+"-via-"+string(fmtB), func(t *testing.T) {
+					// Step 1: Parse A -> Render B
+					parsedA, err := reg.ParseAuto(toInputFiles(origA.Files), "")
+					if err != nil {
+						t.Fatalf("parse A (%s): %v", fmtA, err)
+					}
+					adapterB, err := reg.Get(fmtB)
+					if err != nil {
+						t.Fatal(err)
+					}
+					midB, err := adapterB.Render(parsedA.Specs[0], renderOptsFor(fmtB))
+					if err != nil {
+						t.Fatalf("render B (%s): %v", fmtB, err)
+					}
+					if errs := val.ValidateResult(midB); len(errs) > 0 {
+						t.Fatalf("CRD validation failed on hop 1 (%s -> %s): %v", fmtA, fmtB, errs)
+					}
+
+					// Step 2: Parse B -> Render A'
+					parsedB, err := reg.ParseAuto(toInputFiles(midB.Files), "")
+					if err != nil {
+						t.Fatalf("parse B (%s): %v", fmtB, err)
+					}
+					backA, err := adapterA.Render(parsedB.Specs[0], renderOptsFor(fmtA))
+					if err != nil {
+						t.Fatalf("render A' (%s): %v", fmtA, err)
+					}
+					if errs := val.ValidateResult(backA); len(errs) > 0 {
+						t.Fatalf("CRD validation failed on hop 2 (%s -> %s -> %s): %v", fmtA, fmtB, fmtA, errs)
+					}
+
+					// Verify file structure matches.
+					if !reflect.DeepEqual(filePaths(origA.Files), filePaths(backA.Files)) {
+						t.Fatalf("file structure drifted across %s -> %s -> %s: got=%v want=%v",
+							fmtA, fmtB, fmtA, filePaths(backA.Files), filePaths(origA.Files))
+					}
+
+					// Verify canonical IR fields survived the full A -> B -> A round trip.
+					reParsedA, err := reg.ParseAuto(toInputFiles(backA.Files), "")
+					if err != nil {
+						t.Fatalf("re-parse A' (%s): %v", fmtA, err)
+					}
+					got := reParsedA.Specs[0]
+					if got.Name != seed.spec.Name ||
+						got.TargetNamespace != seed.spec.TargetNamespace ||
+						got.Source.Kind != seed.spec.Source.Kind ||
+						got.Source.Chart != seed.spec.Source.Chart ||
+						got.Source.Version != seed.spec.Source.Version ||
+						!got.Sync.CreateNamespace ||
+						!got.Sync.SelfHeal {
+						t.Fatalf("canonical fields drifted across %s -> %s -> %s: got=%+v", fmtA, fmtB, fmtA, got)
+					}
+					if !reflect.DeepEqual(got.Values, seed.spec.Values) {
+						t.Fatalf("values drifted across %s -> %s -> %s: got=%#v want=%#v",
+							fmtA, fmtB, fmtA, got.Values, seed.spec.Values)
+					}
+					if len(got.IgnoreDifferences) != 1 ||
+						got.IgnoreDifferences[0].Group != "apps" ||
+						got.IgnoreDifferences[0].Kind != "Deployment" ||
+						!reflect.DeepEqual(got.IgnoreDifferences[0].JSONPointers, []string{"/spec/replicas"}) {
+						t.Fatalf("ignoreDifferences drifted across %s -> %s -> %s: got=%+v",
+							fmtA, fmtB, fmtA, got.IgnoreDifferences)
+					}
+
+					// Argo CD -> Flux -> Argo CD should be an exact byte-for-byte round trip.
+					if fmtA == ir.FormatArgo && fmtB == ir.FormatFlux {
+						for i := range origA.Files {
+							if origA.Files[i].Content != backA.Files[i].Content {
+								t.Fatalf("expected exact byte-for-byte match for %s -> %s -> %s on %s:\n--- orig ---\n%s\n--- back ---\n%s",
+									fmtA, fmtB, fmtA, origA.Files[i].Path, origA.Files[i].Content, backA.Files[i].Content)
+							}
+						}
+					}
+				})
+			}
+		}
+	}
+
+	t.Run("fleet-common-namespace-via-argo-appset", func(t *testing.T) {
+		fleetAdapter, _ := reg.Get(ir.FormatFleetBundle)
+		argoAdapter, _ := reg.Get(ir.FormatArgo)
+
+		seed := &ir.DeploymentSpec{
+			Name:            "ingress-nginx",
+			TargetNamespace: "ingress-nginx",
+			Source: ir.ChartSource{
+				Kind:    ir.SourceHelmRepo,
+				RepoURL: "https://kubernetes.github.io/ingress-nginx",
+				Chart:   "ingress-nginx",
+				Version: "4.12.0",
+			},
+			Targets: []ir.TargetOverride{
+				{Name: "staging", ClusterName: "staging-cluster"},
+				{Name: "prod", ClusterName: "prod-cluster"},
+			},
+			Sync: ir.ProductionSyncPolicy(),
+		}
+
+		origFleet, err := fleetAdapter.Render(seed, ir.RenderOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		parsedFleet, err := reg.ParseAuto(toInputFiles(origFleet.Files), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		argoOut, err := argoAdapter.Render(parsedFleet.Specs[0], ir.RenderOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		parsedArgo, err := reg.ParseAuto(toInputFiles(argoOut.Files), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if parsedArgo.Specs[0].TargetNamespace != "ingress-nginx" {
+			t.Fatalf("expected common ApplicationSet namespace hoisted to TargetNamespace, got %q", parsedArgo.Specs[0].TargetNamespace)
+		}
+		backFleet, err := fleetAdapter.Render(parsedArgo.Specs[0], ir.RenderOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(backFleet.Files[0].Content, "defaultNamespace: ingress-nginx") {
+			t.Fatalf("expected top-level defaultNamespace preserved in Fleet round-trip:\n%s", backFleet.Files[0].Content)
+		}
+	})
+}
