@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -45,5 +46,35 @@ func TestLoadDefaultsSaveAndSetField(t *testing.T) {
 	if reloaded.DefaultFormat != "argocd" || reloaded.ArgoProject != "platform" ||
 		reloaded.IngressClassName != "nginx" || !reloaded.IncludeKustomization {
 		t.Fatalf("reloaded config mismatch: %+v", reloaded)
+	}
+}
+
+func TestConfigRejectsSymlinkAndUsesPrivatePerms(t *testing.T) {
+	dir := t.TempDir()
+	secret := filepath.Join(dir, "secret.yaml")
+	if err := os.WriteFile(secret, []byte("defaultFormat: argocd\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "config.yaml")
+	if err := os.Symlink(secret, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := config.Load(link); err == nil {
+		t.Fatalf("expected Load to reject symlink")
+	}
+	if err := config.Save(link, config.Defaults()); err == nil {
+		t.Fatalf("expected Save to reject symlink")
+	}
+
+	realCfg := filepath.Join(dir, "sub", "config.yaml")
+	if err := config.Save(realCfg, config.Defaults()); err != nil {
+		t.Fatalf("Save error: %v", err)
+	}
+	info, err := os.Stat(realCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm()&0o077 != 0 {
+		t.Fatalf("expected 0600 permissions on config file, got %o", info.Mode().Perm())
 	}
 }

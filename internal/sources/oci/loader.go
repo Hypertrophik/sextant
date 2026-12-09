@@ -135,7 +135,7 @@ func (c *Client) fetchChartArchiveWithTags(ctx context.Context, ociRef, version 
 		if len(tags) == 0 {
 			return nil, "", nil, ir.ChartSource{}, fmt.Errorf("no chart version tags found for %s", ociRef)
 		}
-		selectedVersion = tags[0]
+		selectedVersion = sources.PickLatestStableVersion(tags)
 	}
 
 	// oras.FetchBytes enforces the size cap and verifies the manifest bytes against

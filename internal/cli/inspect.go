@@ -97,6 +97,10 @@ func newInspectCmd() *cobra.Command {
 func resolveChartTarget(cmd *cobra.Command, target string, f *inspectFlags) (*sources.ChartMetadata, error) {
 	ctx := cmd.Context()
 
+	if f.repo == "" && strings.HasPrefix(f.chart, "oci://") {
+		return oci.NewClient(f.insecure).LoadChart(ctx, f.chart, f.version)
+	}
+
 	if f.repo != "" || f.chart != "" {
 		repoURL := f.repo
 		if repoURL == "" && (strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://")) {

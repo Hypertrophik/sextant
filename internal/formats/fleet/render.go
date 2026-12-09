@@ -483,6 +483,14 @@ func buildBundleFields(spec *ir.DeploymentSpec, values map[string]any, separateV
 	if len(spec.IgnoreDifferences) > 0 {
 		var patches []comparePatch
 		for _, r := range spec.IgnoreDifferences {
+			if len(r.JQPathExpressions) > 0 || len(r.ManagedFieldsManagers) > 0 {
+				diags.Add(ir.SeverityLossy, "FLEET_DIFF_UNSUPPORTED_MATCHER", "ignoreDifferences",
+					fmt.Sprintf("Rancher Fleet diff.comparePatches for %s only supports jsonPointers/operations; jqPathExpressions/managedFieldsManagers cannot be translated directly.", r.Kind),
+					"Convert jqPathExpressions to explicit JSON Pointers or operations in diff.comparePatches.")
+			}
+			if len(r.JSONPointers) == 0 {
+				continue
+			}
 			apiVer := r.Version
 			if r.Group != "" && r.Version != "" {
 				apiVer = r.Group + "/" + r.Version
@@ -497,7 +505,9 @@ func buildBundleFields(spec *ir.DeploymentSpec, values map[string]any, separateV
 				JSONPointers: r.JSONPointers,
 			})
 		}
-		bf.Diff = &diffSpec{ComparePatches: patches}
+		if len(patches) > 0 {
+			bf.Diff = &diffSpec{ComparePatches: patches}
+		}
 	}
 
 	switch spec.EffectiveWorkloadKind() {
@@ -632,7 +642,7 @@ func emitCommonFleetDiagnostics(spec *ir.DeploymentSpec, diags *ir.Diagnostics) 
 				"Rancher Fleet does not expose a Helm disableHooks flag.", "")
 		}
 	}
-	if spec.Sync.ServerSideApply {
+	if spec.Sync.ServerSideApply && spec.SourceFormat != ir.FormatFleetBundle && spec.SourceFormat != ir.FormatFleetHelmOp {
 		diags.Add(ir.SeverityWarning, "FLEET_SSA_INTERNAL", "sync.serverSideApply",
 			"Rancher Fleet manages apply strategy internally and has no per-bundle serverSideApply toggle.", "")
 	}

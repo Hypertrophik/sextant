@@ -378,12 +378,14 @@ type Dependency struct {
 
 // IgnoreRule specifies fields or paths ignored during GitOps drift/diff comparison.
 type IgnoreRule struct {
-	Group        string   `json:"group,omitempty" yaml:"group,omitempty"`
-	Version      string   `json:"version,omitempty" yaml:"version,omitempty"`
-	Kind         string   `json:"kind" yaml:"kind"`
-	Name         string   `json:"name,omitempty" yaml:"name,omitempty"`
-	Namespace    string   `json:"namespace,omitempty" yaml:"namespace,omitempty"`
-	JSONPointers []string `json:"jsonPointers,omitempty" yaml:"jsonPointers,omitempty"`
+	Group                 string   `json:"group,omitempty" yaml:"group,omitempty"`
+	Version               string   `json:"version,omitempty" yaml:"version,omitempty"`
+	Kind                  string   `json:"kind" yaml:"kind"`
+	Name                  string   `json:"name,omitempty" yaml:"name,omitempty"`
+	Namespace             string   `json:"namespace,omitempty" yaml:"namespace,omitempty"`
+	JSONPointers          []string `json:"jsonPointers,omitempty" yaml:"jsonPointers,omitempty"`
+	JQPathExpressions     []string `json:"jqPathExpressions,omitempty" yaml:"jqPathExpressions,omitempty"`
+	ManagedFieldsManagers []string `json:"managedFieldsManagers,omitempty" yaml:"managedFieldsManagers,omitempty"`
 }
 
 // DeploymentSpec is the canonical Intermediate Representation (IR) shared by all parsers and renderers.

@@ -411,6 +411,11 @@ func (a *Adapter) Render(spec *ir.DeploymentSpec, opts ir.RenderOptions) (*ir.Re
 		}
 		dd := &driftDetectionSpec{Mode: mode}
 		for _, rule := range spec.IgnoreDifferences {
+			if len(rule.JQPathExpressions) > 0 || len(rule.ManagedFieldsManagers) > 0 {
+				res.Diagnostics.Add(ir.SeverityLossy, "FLUX_DRIFT_IGNORE_UNSUPPORTED_MATCHER", "ignoreDifferences",
+					fmt.Sprintf("Flux HelmRelease driftDetection.ignore for %s only supports JSON Pointers (paths); jqPathExpressions/managedFieldsManagers cannot be translated directly.", rule.Kind),
+					"Convert jqPathExpressions to explicit RFC 6901 JSON Pointer paths in spec.driftDetection.ignore[].paths.")
+			}
 			if len(rule.JSONPointers) == 0 {
 				continue
 			}

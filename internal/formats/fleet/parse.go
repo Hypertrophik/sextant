@@ -310,6 +310,7 @@ func parseBundleCommon(
 		Interval:        "10m",
 		CreateNamespace: createNS,
 		Automated:       !paused,
+		ServerSideApply: true,
 	}
 
 	if cd, ok := yamlutil.GetMap(m, "correctDrift"); ok {

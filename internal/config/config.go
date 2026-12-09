@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -13,6 +14,8 @@ import (
 	"sextant/internal/formats"
 	"sextant/internal/formats/yamlutil"
 )
+
+const maxConfigBytes = 1 << 20 // 1 MiB
 
 // Config persists workspace-level GitOps preferences to reduce repetitive inputs.
 type Config struct {
@@ -67,12 +70,38 @@ func Load(path string) (*Config, error) {
 		return cfg, nil
 	}
 
-	raw, err := os.ReadFile(path)
+	dir := filepath.Dir(path)
+	base := filepath.Base(path)
+	root, err := os.OpenRoot(dir)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return cfg, nil
 		}
+		return nil, fmt.Errorf("open config dir %s: %w", dir, err)
+	}
+	defer root.Close()
+
+	info, err := root.Lstat(base)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return cfg, nil
+		}
+		return nil, fmt.Errorf("stat config %s: %w", path, err)
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("refusing to read non-regular config file %s", path)
+	}
+	f, err := root.Open(base)
+	if err != nil {
 		return nil, fmt.Errorf("read config %s: %w", path, err)
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, maxConfigBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("read config %s: %w", path, err)
+	}
+	if len(raw) > maxConfigBytes {
+		return nil, fmt.Errorf("config %s exceeds %d byte limit", path, maxConfigBytes)
 	}
 	if err := yaml.Unmarshal(raw, cfg); err != nil {
 		return nil, fmt.Errorf("parse config %s: %w", path, err)
@@ -91,17 +120,53 @@ func Save(path string, cfg *Config) error {
 	if path == "" {
 		return fmt.Errorf("unable to determine user config directory")
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	dir := filepath.Dir(path)
+	base := filepath.Base(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("create config directory: %w", err)
 	}
 	out, err := yamlutil.MarshalDocument(cfg)
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
-		return fmt.Errorf("write config %s: %w", path, err)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return fmt.Errorf("open config dir %s: %w", dir, err)
 	}
-	return nil
+	defer root.Close()
+	if info, statErr := root.Lstat(base); statErr == nil && !info.Mode().IsRegular() {
+		return fmt.Errorf("refusing to overwrite non-regular config file %s", path)
+	}
+	tmpName := fmt.Sprintf(".%s.tmp-%d", base, os.Getpid())
+	for i := 0; i < 32; i++ {
+		cand := tmpName
+		if i > 0 {
+			cand = fmt.Sprintf("%s-%d", tmpName, i)
+		}
+		tf, openErr := root.OpenFile(cand, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if openErr != nil {
+			if errors.Is(openErr, os.ErrExist) {
+				continue
+			}
+			return fmt.Errorf("create temp config %s: %w", path, openErr)
+		}
+		_, writeErr := tf.Write([]byte(out))
+		closeErr := tf.Close()
+		if writeErr != nil {
+			_ = root.Remove(cand)
+			return fmt.Errorf("write config %s: %w", path, writeErr)
+		}
+		if closeErr != nil {
+			_ = root.Remove(cand)
+			return fmt.Errorf("close config %s: %w", path, closeErr)
+		}
+		if err := root.Rename(cand, base); err != nil {
+			_ = root.Remove(cand)
+			return fmt.Errorf("replace config %s: %w", path, err)
+		}
+		return nil
+	}
+	return fmt.Errorf("unable to allocate temp file for config %s", path)
 }
 
 // SetField updates a named configuration field from a string CLI value.

@@ -315,6 +315,23 @@ func SortVersionsDesc(versions []string) {
 	}
 }
 
+// PickLatestStableVersion selects the highest stable (non-prerelease) SemVer from versions,
+// falling back to the highest sorted version when only prerelease or non-SemVer versions exist.
+func PickLatestStableVersion(versions []string) string {
+	if len(versions) == 0 {
+		return ""
+	}
+	sorted := append([]string(nil), versions...)
+	SortVersionsDesc(sorted)
+	for _, v := range sorted {
+		pv := parseVersion(v)
+		if pv.isSemver && pv.prerelease == "" {
+			return v
+		}
+	}
+	return sorted[0]
+}
+
 func parseVersion(raw string) parsedVersion {
 	pv := parsedVersion{raw: raw}
 	s := strings.TrimPrefix(strings.TrimSpace(raw), "v")

@@ -2,6 +2,7 @@ package local
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -10,6 +11,8 @@ import (
 	"sextant/internal/ir"
 	"sextant/internal/sources"
 )
+
+const maxLocalChartFileBytes = 10 << 20 // 10 MiB, matching ExtractChartArchive
 
 // Load reads Helm chart metadata, default values, and values.schema.json from a local chart directory or .tgz archive.
 func Load(path string) (*sources.ChartMetadata, error) {
@@ -64,9 +67,38 @@ func Load(path string) (*sources.ChartMetadata, error) {
 	}, nil
 }
 
+func readRegularRootFile(root *os.Root, name string) ([]byte, error) {
+	info, err := root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("refusing to read non-regular file %q", name)
+	}
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, maxLocalChartFileBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > maxLocalChartFileBytes {
+		return nil, fmt.Errorf("file %q exceeds %d bytes limit", name, maxLocalChartFileBytes)
+	}
+	return b, nil
+}
+
 func loadDir(dir string) (*sources.ArchiveContents, error) {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, fmt.Errorf("open chart directory %s: %w", dir, err)
+	}
+	defer root.Close()
+
 	chartPath := filepath.Join(dir, "Chart.yaml")
-	rawChart, err := os.ReadFile(chartPath)
+	rawChart, err := readRegularRootFile(root, "Chart.yaml")
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", chartPath, err)
 	}
@@ -79,14 +111,14 @@ func loadDir(dir string) (*sources.ArchiveContents, error) {
 	}
 
 	out := &sources.ArchiveContents{ChartYAML: chartYAML}
-	if b, err := os.ReadFile(filepath.Join(dir, "values.yaml")); err == nil {
+	if b, err := readRegularRootFile(root, "values.yaml"); err == nil {
 		out.ValuesYAML = string(b)
 	}
-	if b, err := os.ReadFile(filepath.Join(dir, "values.schema.json")); err == nil {
+	if b, err := readRegularRootFile(root, "values.schema.json"); err == nil {
 		out.ValuesSchemaJSON = string(b)
 	}
 	for _, readmeName := range []string{"README.md", "readme.md"} {
-		if b, err := os.ReadFile(filepath.Join(dir, readmeName)); err == nil {
+		if b, err := readRegularRootFile(root, readmeName); err == nil {
 			out.Readme = string(b)
 			break
 		}

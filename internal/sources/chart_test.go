@@ -113,3 +113,18 @@ func TestExtractChartArchiveRejectsDecompressionBomb(t *testing.T) {
 		t.Fatalf("expected decompression limit error, got: %v", err)
 	}
 }
+
+func TestPickLatestStableVersion(t *testing.T) {
+	if got := sources.PickLatestStableVersion([]string{"v1.22.0-alpha.0", "v1.21.3", "v1.21.2", "1.21.0-pre.5"}); got != "v1.21.3" {
+		t.Fatalf("expected v1.21.3, got %q", got)
+	}
+	if got := sources.PickLatestStableVersion([]string{"1.4.0-rc1", "1.3.1", "1.3.0"}); got != "1.3.1" {
+		t.Fatalf("expected 1.3.1, got %q", got)
+	}
+	if got := sources.PickLatestStableVersion([]string{"1.0.0-alpha.1", "1.0.0-rc.1"}); got != "1.0.0-rc.1" {
+		t.Fatalf("expected prerelease fallback 1.0.0-rc.1, got %q", got)
+	}
+	if got := sources.PickLatestStableVersion(nil); got != "" {
+		t.Fatalf("expected empty string, got %q", got)
+	}
+}

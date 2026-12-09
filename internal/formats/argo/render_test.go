@@ -4,6 +4,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"sextant/internal/formats/argo"
@@ -172,6 +173,31 @@ func TestRenderArgoRepoSecretForOCI(t *testing.T) {
 		t.Fatalf("expected repo-secret.yaml in rendered files")
 	}
 	assertDiagCode(t, res.Diagnostics, "ARGO_REPO_SECRET_EMITTED")
+}
+
+func TestRenderArgoDefaultsUnpinnedHelmTargetRevision(t *testing.T) {
+	adapter := argo.New()
+	spec := &ir.DeploymentSpec{
+		Name:            "cnpg",
+		TargetNamespace: "cnpg-system",
+		Source: ir.ChartSource{
+			Kind:    ir.SourceHelmRepo,
+			RepoURL: "https://cloudnative-pg.github.io/charts",
+			Chart:   "cloudnative-pg",
+		},
+		Sync: ir.ProductionSyncPolicy(),
+	}
+	res, err := adapter.Render(spec, ir.RenderOptions{})
+	if err != nil {
+		t.Fatalf("Render() error: %v", err)
+	}
+	if valErrs := validate.Default().ValidateResult(res); len(valErrs) > 0 {
+		t.Fatalf("schema validation failed: %v", valErrs)
+	}
+	if !strings.Contains(res.Files[0].Content, `targetRevision: '*'`) && !strings.Contains(res.Files[0].Content, `targetRevision: "*"`) {
+		t.Fatalf("expected wildcard targetRevision for unpinned Helm chart:\n%s", res.Files[0].Content)
+	}
+	assertDiagCode(t, res.Diagnostics, "ARGO_HELM_DEFAULT_REVISION")
 }
 
 func assertGolden(t *testing.T, dir string, files []ir.GeneratedFile) {

@@ -113,11 +113,13 @@ type retryPolicy struct {
 }
 
 type ignoreDiffSpec struct {
-	Group        string   `yaml:"group,omitempty"`
-	Kind         string   `yaml:"kind"`
-	Name         string   `yaml:"name,omitempty"`
-	Namespace    string   `yaml:"namespace,omitempty"`
-	JSONPointers []string `yaml:"jsonPointers,omitempty"`
+	Group                 string   `yaml:"group,omitempty"`
+	Kind                  string   `yaml:"kind"`
+	Name                  string   `yaml:"name,omitempty"`
+	Namespace             string   `yaml:"namespace,omitempty"`
+	JSONPointers          []string `yaml:"jsonPointers,omitempty"`
+	JQPathExpressions     []string `yaml:"jqPathExpressions,omitempty"`
+	ManagedFieldsManagers []string `yaml:"managedFieldsManagers,omitempty"`
 }
 
 type applicationSetDoc struct {
@@ -486,10 +488,22 @@ func buildSources(spec *ir.DeploymentSpec, opts ir.RenderOptions, values map[str
 		src.RepoURL = spec.Source.RepoURL
 		src.Chart = spec.Source.Chart
 		src.TargetRevision = spec.Source.Version
+		if src.TargetRevision == "" {
+			src.TargetRevision = "*"
+			diags.Add(ir.SeverityInfo, "ARGO_HELM_DEFAULT_REVISION", "source.targetRevision",
+				"Argo CD requires targetRevision for Helm charts; defaulted unpinned version to \"*\" (latest).",
+				"Pin an explicit chart --version for deterministic GitOps upgrades.")
+		}
 	case ir.SourceOCI:
 		src.RepoURL = spec.Source.OCIRepoBase()
 		src.Chart = spec.Source.Chart
 		src.TargetRevision = spec.Source.Version
+		if src.TargetRevision == "" {
+			src.TargetRevision = "*"
+			diags.Add(ir.SeverityInfo, "ARGO_HELM_DEFAULT_REVISION", "source.targetRevision",
+				"Argo CD requires targetRevision for Helm charts; defaulted unpinned version to \"*\" (latest).",
+				"Pin an explicit chart --version for deterministic GitOps upgrades.")
+		}
 		diags.Add(ir.SeverityInfo, "ARGO_OCI_SCHEME_OMITTED", "source.repoURL",
 			fmt.Sprintf("Argo CD uses repoURL %q without the oci:// prefix for OCI Helm registries.", src.RepoURL),
 			"Ensure the OCI repository is configured in Argo CD with enableOCI: \"true\".")
@@ -580,11 +594,13 @@ func buildIgnoreDiffs(rules []ir.IgnoreRule) []ignoreDiffSpec {
 			continue
 		}
 		out = append(out, ignoreDiffSpec{
-			Group:        r.Group,
-			Kind:         r.Kind,
-			Name:         r.Name,
-			Namespace:    r.Namespace,
-			JSONPointers: r.JSONPointers,
+			Group:                 r.Group,
+			Kind:                  r.Kind,
+			Name:                  r.Name,
+			Namespace:             r.Namespace,
+			JSONPointers:          r.JSONPointers,
+			JQPathExpressions:     r.JQPathExpressions,
+			ManagedFieldsManagers: r.ManagedFieldsManagers,
 		})
 	}
 	return out

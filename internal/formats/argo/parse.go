@@ -541,11 +541,13 @@ func parseArgoIgnoreDiffs(appSpec map[string]any) []ir.IgnoreRule {
 			continue
 		}
 		out = append(out, ir.IgnoreRule{
-			Group:        yamlutil.GetString(m, "group"),
-			Kind:         kind,
-			Name:         yamlutil.GetString(m, "name"),
-			Namespace:    yamlutil.GetString(m, "namespace"),
-			JSONPointers: yamlutil.GetStringSlice(m, "jsonPointers"),
+			Group:                 yamlutil.GetString(m, "group"),
+			Kind:                  kind,
+			Name:                  yamlutil.GetString(m, "name"),
+			Namespace:             yamlutil.GetString(m, "namespace"),
+			JSONPointers:          yamlutil.GetStringSlice(m, "jsonPointers"),
+			JQPathExpressions:     yamlutil.GetStringSlice(m, "jqPathExpressions"),
+			ManagedFieldsManagers: yamlutil.GetStringSlice(m, "managedFieldsManagers"),
 		})
 	}
 	return out

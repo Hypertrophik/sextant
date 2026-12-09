@@ -353,8 +353,7 @@ func pickLatestEntry(entries []IndexEntry) IndexEntry {
 	if len(pool) == 0 {
 		pool = all
 	}
-	sources.SortVersionsDesc(pool)
-	return byVer[pool[0]]
+	return byVer[sources.PickLatestStableVersion(pool)]
 }
 
 func buildVersionList(entries []IndexEntry) []sources.VersionInfo {
